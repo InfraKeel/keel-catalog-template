@@ -1,0 +1,36 @@
+schema_version = "keel.recipe.v1"
+id = "apt-package"
+name = "Synthetic APT Managed Package"
+version = "0.1.0"
+summary = "Synthetic Ubuntu 24.04 APT package recipe with preflight downgrade/removal simulation"
+driver = "apt"
+scope = "system"
+rollback_tier = "group_restore_only"
+
+[source]
+kind = "apt_repository"
+locator = "apt://synthetic-agent"
+default_version = "1.2.0-1ubuntu1"
+architectures = ["x86_64"]
+
+[upgrade]
+authority = "keel"
+preflight_apt_simulation = true
+
+[inputs.package_version]
+type = "string"
+required = true
+default = "1.2.0-1ubuntu1"
+description = "Pinned Debian/Ubuntu package version"
+
+[[components]]
+id = "pkg"
+driver = "apt"
+runtime_ref = "synthetic-agent"
+scope = "system"
+
+[[health_checks]]
+id = "pkg-unit"
+kind = "systemd_unit"
+target = "synthetic-agent.service"
+timeout_secs = 5

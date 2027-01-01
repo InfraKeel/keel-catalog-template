@@ -1,0 +1,9 @@
+name: "{{project_name}}"
+services:
+  web:
+    image: registry.example.invalid/synthetic/web@sha256:1111111111111111111111111111111111111111111111111111111111111111
+    ports:
+      - "127.0.0.1:{{http_port}}:8080"
+    volumes:
+      - "/var/lib/compose-web/data:/data"
+    restart: unless-stopped

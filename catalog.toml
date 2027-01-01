@@ -1,0 +1,6 @@
+schema_version = "keel.catalog.v1"
+catalog_id = "keel-catalog-template"
+title = "InfraKeel Application Recipe Catalog Template"
+description = "Starter catalog skeleton for reusable InfraKeel application deployment recipes"
+tool_version_req = ">=0.1.0"
+include_examples = false
