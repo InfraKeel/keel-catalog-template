@@ -1,0 +1,13 @@
+[Unit]
+Description=Synthetic Native Daemon (InfraKeel Example)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/var/lib/systemd-daemon
+ExecStart=/usr/bin/python3 -m http.server {{listen_port}} --bind 127.0.0.1
+Restart=on-failure
+RestartSec=2
+
+[Install]
+WantedBy=multi-user.target

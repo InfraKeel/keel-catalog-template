@@ -1,0 +1,64 @@
+schema_version = "keel.recipe.v1"
+id = "compose-web"
+name = "Synthetic Compose Web Service"
+version = "0.1.0"
+summary = "Synthetic multi-container Docker Compose web workload with pinned digest"
+driver = "compose"
+scope = "system"
+rollback_tier = "reversible"
+
+[source]
+kind = "oci_image"
+locator = "registry.example.invalid/synthetic/web"
+default_version = "1.0.0"
+digest_pin = "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+architectures = ["x86_64"]
+
+[upgrade]
+authority = "keel"
+requires_db_forward_migration = false
+preflight_apt_simulation = false
+
+[inputs.http_port]
+type = "port"
+required = true
+default = 18080
+description = "Loopback HTTP port exposed by the synthetic web service"
+
+[inputs.project_name]
+type = "string"
+required = true
+default = "compose-web"
+description = "Explicit Docker Compose project name"
+
+[[components]]
+id = "web"
+driver = "compose"
+runtime_ref = "web"
+scope = "system"
+compose_project = "compose-web"
+compose_files = ["/srv/compose-web/compose.yaml"]
+image_digest = "sha256:1111111111111111111111111111111111111111111111111111111111111111"
+
+[[files]]
+template = "compose.yaml.tmpl"
+target_path = "/srv/compose-web/compose.yaml"
+mode = "0644"
+
+[[mounts]]
+source = "/var/lib/compose-web/data"
+target = "/data"
+read_only = false
+privileged = false
+
+[[persistent_resources]]
+id = "app-data"
+path = "/var/lib/compose-web/data"
+restore_required = false
+
+[[health_checks]]
+id = "web-http"
+kind = "http"
+target = "http://127.0.0.1:{{http_port}}/healthz"
+timeout_secs = 5
+expected_status = 200

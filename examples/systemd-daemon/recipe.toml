@@ -1,0 +1,54 @@
+schema_version = "keel.recipe.v1"
+id = "systemd-daemon"
+name = "Synthetic Systemd Native Daemon"
+version = "0.1.0"
+summary = "Synthetic native systemd service running with bounded user scope and declarative HTTP check"
+driver = "systemd"
+scope = "system"
+rollback_tier = "reversible"
+
+[source]
+kind = "local_bundle"
+locator = "bundle://systemd-daemon"
+default_version = "1.0.0"
+digest_pin = "sha256:2222222222222222222222222222222222222222222222222222222222222222"
+architectures = ["x86_64"]
+
+[upgrade]
+authority = "keel"
+
+[inputs.listen_port]
+type = "port"
+required = true
+default = 18081
+description = "Loopback TCP port for the synthetic native daemon"
+
+[[components]]
+id = "daemon"
+driver = "systemd"
+runtime_ref = "systemd-daemon.service"
+scope = "system"
+
+[[files]]
+template = "systemd-daemon.service.tmpl"
+target_path = "/etc/systemd/system/systemd-daemon.service"
+mode = "0644"
+
+[[persistent_resources]]
+id = "daemon-state"
+path = "/var/lib/systemd-daemon"
+restore_required = true
+consistency_group = "daemon-primary"
+
+[[health_checks]]
+id = "daemon-unit"
+kind = "systemd_unit"
+target = "systemd-daemon.service"
+timeout_secs = 5
+
+[[health_checks]]
+id = "daemon-http"
+kind = "http"
+target = "http://127.0.0.1:{{listen_port}}/"
+timeout_secs = 5
+expected_status = 200

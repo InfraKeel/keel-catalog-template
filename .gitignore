@@ -2,11 +2,18 @@
 .env
 .env.*
 *.local
+*.secret
+*.key
+*.pem
 
-# OS files
+# Keel local migration backups and generated locks
+.keel-backup/
+host.lock
+state.db*
+
+# OS and editor files
 .DS_Store
 Thumbs.db
-
-# Editor directories
 .idea/
 .vscode/
+
